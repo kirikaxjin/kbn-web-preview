@@ -9,9 +9,9 @@ bounds:381,884,479,606
 st1
 bounds:4,4,747,876
 st2
-bounds:2378,4,703,783
+bounds:2380,4,703,783
 st3
-bounds:755,4,681,854
+bounds:1001,4,681,854
 st3_hand
 bounds:2096,1507,125,154
 st3_top_hand
@@ -33,13 +33,13 @@ bounds:4,884,373,619
 xb
 bounds:2304,884,285,522
 xb2
-bounds:1684,4,690,852
+bounds:1686,4,690,852
 yb
 bounds:1696,1507,70,197
 ys
 bounds:1225,884,345,557
 yt
-bounds:1440,4,240,852
+bounds:755,4,242,862
 yyp
 bounds:2323,1507,56,38
 zb
@@ -47,6 +47,6 @@ bounds:864,884,357,570
 zs
 bounds:1770,1507,178,176
 zt
-bounds:2593,884,332,507
+bounds:2593,884,336,506
 zyp
 bounds:2383,1507,48,32
