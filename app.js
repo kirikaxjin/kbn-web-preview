@@ -13,15 +13,15 @@ const hotspots={face:document.getElementById('hit-face'),chest:document.getEleme
 const dataNode=document.getElementById('animation-data');
 let player=null,busy=false,animationList=[];
 let followBones=true;
-const outfits=['original','alternate','third','character02','character03','character04','character04_original'];
+const outfits=['original','alternate','third','character02','character03','character04','character04_original','character05'];
 let characterIndex=0,lastOriginalOutfit=0,lastChar4Outfit=5;
 const characterButton=document.getElementById('switch-character');
-characterButton.addEventListener('click',()=>{if(characterButton.disabled)return;const nextChar=(characterIndex+1)%4;const next=nextChar===0?lastOriginalOutfit:(nextChar===1?3:(nextChar===2?4:lastChar4Outfit));if(outfitPlayers[next])activateOutfit(next);else{outfitButton.disabled=true;characterButton.disabled=true;createPlayer(next);}});
+characterButton.addEventListener('click',()=>{if(characterButton.disabled)return;const nextChar=(characterIndex+1)%5;const next=nextChar===0?lastOriginalOutfit:(nextChar===1?3:(nextChar===2?4:(nextChar===3?lastChar4Outfit:7)));if(outfitPlayers[next])activateOutfit(next);else{outfitButton.disabled=true;characterButton.disabled=true;createPlayer(next);}});
 const outfitPlayers=[];
 let outfitIndex=0;
 const outfitButton=document.getElementById('switch-outfit');
 function activateOutfit(index){
-  player=outfitPlayers[index];outfitIndex=index;busy=false;characterIndex=index<3?0:(index===3?1:(index===4?2:3));if(index<3)lastOriginalOutfit=index;if(index>=5)lastChar4Outfit=index;characterButton.disabled=false;characterButton.textContent=`切换角色 ${characterIndex+1}/4`;
+  player=outfitPlayers[index];outfitIndex=index;busy=false;characterIndex=index<3?0:(index===3?1:(index===4?2:(index===7?4:3)));if(index<3)lastOriginalOutfit=index;if(index===5||index===6)lastChar4Outfit=index;characterButton.disabled=false;characterButton.textContent=`切换角色 ${characterIndex+1}/5`;
   stage.querySelectorAll('.outfit-player').forEach((node)=>node.style.display=Number(node.dataset.outfit)===index?'block':'none');
   animationList=player.skeleton.data.animations.map(a=>a.name);
   player.animationState.setAnimation(0,ANIMATIONS.idle,true);
@@ -29,17 +29,22 @@ function activateOutfit(index){
     outfitButton.disabled=false;
     outfitButton.textContent=`一键换装 ${index+1}/3`;
     outfitButton.setAttribute('aria-pressed',String(index===1));
-    debug(`角色 1/4 · 服装 ${index+1}/3 · idle 循环中`);
-  }else if(index>=5){
+    debug(`角色 1/5 · 服装 ${index+1}/3 · idle 循环中`);
+  }else if(index===5||index===6){
     outfitButton.disabled=false;
     outfitButton.textContent=index===5?'一键换装 1/2（蕾丝）':'一键换装 2/2（原版）';
     outfitButton.setAttribute('aria-pressed',String(index===6));
-    debug(index===5?'角色 4/4 · 新皮肤（蕾丝白丝） · idle 循环中':'角色 4/4 · 原始皮肤备份 · idle 循环中');
+    debug(index===5?'角色 4/5 · 新皮肤（蕾丝白丝） · idle 循环中':'角色 4/5 · 原始皮肤备份 · idle 循环中');
+  }else if(index===7){
+    outfitButton.disabled=true;
+    outfitButton.textContent='双子天使（待机版）';
+    outfitButton.setAttribute('aria-pressed','false');
+    debug('角色 5/5 · 双子天使（光/暗） · idle 循环中');
   }else{
     outfitButton.disabled=true;
     outfitButton.textContent='暂无其他服装';
     outfitButton.setAttribute('aria-pressed','false');
-    debug(`角色 ${characterIndex+1}/4 · idle 循环中`);
+    debug(`角色 ${characterIndex+1}/5 · idle 循环中`);
   }
 }
 outfitButton.addEventListener('click',()=>{
@@ -186,7 +191,7 @@ function createPlayer(index=0) {
   try{
     const host=document.createElement('div');host.className='outfit-player';host.dataset.outfit=String(index);host.style.display='none';stage.appendChild(host);
     const playerConfig={
-      atlasUrl:index===6?'assets/character04_original/kbn_04.atlas':(index===5?'assets/character04/kbn_04.atlas':(index===4?'assets/character03/kbn_03.atlas':(index===3?'assets/character02/kbn_02.atlas':`assets/three-outfits-20261202/${outfits[index]}/kbn_01.atlas`))),
+      atlasUrl:index===7?'assets/character05/kbn_05.atlas':(index===6?'assets/character04_original/kbn_04.atlas':(index===5?'assets/character04/kbn_04.atlas':(index===4?'assets/character03/kbn_03.atlas':(index===3?'assets/character02/kbn_02.atlas':`assets/three-outfits-20261202/${outfits[index]}/kbn_01.atlas`)))),
       animation:ANIMATIONS.idle,
       showControls:false,
       interactive:false,
@@ -215,7 +220,8 @@ function createPlayer(index=0) {
       update:p=>{if(p===player&&p.skeleton)updateClickableRects(p.skeleton);},
       error:(_p,reason)=>{outfitButton.disabled=false;characterButton.disabled=false;host.remove();debug('Spine 资源加载失败：'+reason);}
     };
-    if(index===6)playerConfig.jsonUrl='assets/character04_original/kbn_04.json';
+    if(index===7)playerConfig.jsonUrl='assets/character05/kbn_05.json';
+    else if(index===6)playerConfig.jsonUrl='assets/character04_original/kbn_04.json';
     else if(index===5)playerConfig.jsonUrl='assets/character04/kbn_04.json';
     else playerConfig.binaryUrl=index===4?'assets/character03/kbn_03.skel':(index===3?'assets/character02/kbn_02.skel':`assets/three-outfits-20261202/${outfits[index]}/kbn_01.skel`);
     new spine.SpinePlayer(host, playerConfig);
