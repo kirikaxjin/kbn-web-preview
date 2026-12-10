@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>看板娘大厅 · Spine交互预览</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/spine-player.css" onerror="this.onerror=null;this.href='https://unpkg.com/@esotericsoftware/spine-player@4.0.*/dist/spine-player.css'">
+</head>
+<body>
+  <main class="app-shell">
+    <div id="scaled-wrap">
+      <div id="screen" role="application" aria-label="看板娘大厅 · Spine交互预览">
+        <img class="ui-screenshot" src="ui/lobby_original_size_no_character.png" width="765" height="1653" alt="原版看板娘大厅界面，中央角色已移除">
+        <div id="spine-stage" aria-label="Spine角色显示层"></div>
+        <button id="switch-outfit" type="button" disabled aria-pressed="false">一键换装</button>
+        <button id="switch-character" type="button">切换角色 1/4</button>
+        <div id="hit-layer" aria-label="点击角色身体触发动画">
+          <button class="body-hotspot" id="hit-face" data-part="face" title="点击脸部播放脸部动画" aria-label="脸部互动"></button>
+          <button class="body-hotspot" id="hit-chest" data-part="chest" title="点击胸部播放胸部动画" aria-label="胸部互动"></button>
+          <button class="body-hotspot" id="hit-belly" data-part="belly" title="点击肚子播放肚子动画" aria-label="肚子互动"></button>
+          <button class="body-hotspot" id="hit-thigh" data-part="thigh" title="点击大腿播放大腿动画" aria-label="大腿互动"></button>
+        </div>
+      </div>
+    </div>
+    <aside class="tool-line" aria-label="预览调试状态">
+      <span id="status">加载 Spine 4.0 运行库中……</span>
+      <label><input id="show-hit" type="checkbox">显示点击区</label>
+      <button id="reset-idle" type="button">返回待机</button>
+      <details><summary>动画数据</summary><pre id="animation-data">idle / lian / xiongbu</pre></details>
+    </aside>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

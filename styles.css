@@ -1,0 +1,21 @@
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#15121a;color:#dbd5c9;font-family:system-ui,"Microsoft Yahei",sans-serif}body{display:flex;justify-content:center}.app-shell{width:100%;max-width:900px;padding:0 0 20px}.ui-screenshot{position:absolute;inset:0;display:block;width:765px;height:1653px;user-select:none;-webkit-user-drag:none;pointer-events:none}#scaled-wrap{width:765px;height:1653px;margin:0 auto;position:relative;overflow:visible}#screen{position:absolute;left:0;top:0;width:765px;height:1653px;transform-origin:top left;overflow:hidden;background:#14121a}#spine-stage{position:absolute;top:250px;left:0;width:765px;height:956px;z-index:2;pointer-events:none;overflow:hidden}#spine-stage>canvas,#spine-stage canvas{display:block;pointer-events:none!important}#hit-layer{position:absolute;inset:0;pointer-events:none;z-index:3}.body-hotspot{position:absolute;border:2px solid transparent;background:transparent;border-radius:35%;outline:0;pointer-events:auto;cursor:pointer;appearance:none;padding:0}.body-hotspot:focus-visible{outline:2px solid #f8ce62}.debug-hits .body-hotspot{border:2px dashed rgba(255,200,63,.8);background:rgba(255,210,30,.11)}#hit-face{left:275px;top:343px;width:215px;height:190px}#hit-chest{left:275px;top:551px;width:210px;height:187px}#hit-thigh{left:278px;top:913px;width:212px;height:224px}.tool-line{width:min(765px,100%);margin:8px auto 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border:1px solid #50404e;border-radius:8px;background:#241f27;font-size:13px}.tool-line label{white-space:nowrap}.tool-line button{padding:5px 9px;color:#f6ead3;border:1px solid #8b7458;background:#49382e;border-radius:5px;cursor:pointer}.tool-line details{width:100%}.tool-line summary{cursor:pointer}.tool-line pre{font-size:12px;white-space:pre-wrap;line-height:1.5}#status{flex:1 1 230px;min-width:220px}
+/* Click feedback is independent of the Spine skeleton and never intercepts input. */
+.heart-layer{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.burst-heart{position:absolute;display:block;pointer-events:none;opacity:0;transform:translate(-50%,-50%);animation:heart-burst 1150ms cubic-bezier(.18,.67,.3,1) both;filter:drop-shadow(0 3px 0 rgba(65,16,42,.25))}
+.burst-heart svg{display:block;width:100%;height:100%;overflow:visible}
+@keyframes heart-burst{
+0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}
+14%{opacity:1}
+32%{opacity:1;transform:translate(calc(-50% + var(--dx)*.56),calc(-50% + var(--dy)*.56)) scale(1.15) rotate(var(--turn))}
+67%{opacity:1;transform:translate(calc(-50% + var(--dx)*.88),calc(-50% + var(--dy)*.88)) scale(1) rotate(var(--turn))}
+100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.76) rotate(var(--turn))}
+}
+@media(prefers-reduced-motion:reduce){.burst-heart{animation-duration:450ms}}
+
+.outfit-player{position:absolute;inset:0;width:100%;height:100%}
+#switch-outfit{position:absolute;right:35px;top:450px;z-index:5;padding:12px 20px;border:2px solid #c99b4e;border-radius:5px;background:linear-gradient(#603522,#291911);color:#ffe2a1;font:bold 24px sans-serif;cursor:pointer;box-shadow:0 3px 0 #120b08}
+#switch-outfit:disabled{opacity:.6;cursor:wait}
+#switch-outfit:focus-visible{outline:3px solid #fff3b3;outline-offset:3px}
+#hit-face{z-index:3}#hit-chest{z-index:2}#hit-belly{z-index:1}
+
+#switch-character{position:absolute;left:230px;top:1265px;width:305px;height:54px;z-index:5;border:2px solid #c99b4e;border-radius:5px;background:linear-gradient(#603522,#291911);color:#ffe2a1;font:bold 24px sans-serif;cursor:pointer}
