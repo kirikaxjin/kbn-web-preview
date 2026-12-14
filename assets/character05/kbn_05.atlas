@@ -79,10 +79,10 @@ bounds:2605,1857,277,155
 c1_gh
 bounds:4,2097,251,144
 c1_eyelidR
-bounds:259,2097,41,39
+bounds:259,2097,44,42
 c1_eyelidL
-bounds:304,2097,54,38
+bounds:307,2097,57,42
 c2_eyelidR
-bounds:362,2097,50,34
+bounds:368,2097,54,39
 c2_eyelidL
-bounds:416,2097,38,31
+bounds:426,2097,43,36
