@@ -10,8 +10,21 @@ const statusNode=document.getElementById('status');
 const screen=document.getElementById('screen');
 const stage=document.getElementById('spine-stage');
 const hotspots={face:document.getElementById('hit-face'),chest:document.getElementById('hit-chest'),belly:document.getElementById('hit-belly'),thigh:document.getElementById('hit-thigh')};
+const c2Hotspots={};
+if(hotspots.face && hotspots.face.parentElement){
+  const parent=hotspots.face.parentElement;
+  [['face','角色2 脸部'],['chest','角色2 胸部'],['belly','角色2 肚子'],['thigh','角色2 大腿']].forEach(([part,label])=>{
+    const btn=document.createElement('button');
+    btn.type='button';btn.className=hotspots[part].className;btn.id='hit-c2-'+part;
+    btn.setAttribute('aria-label',label);btn.style.display='none';
+    btn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();burstHearts(e,btn);triggerDual(2,part);});
+    parent.appendChild(btn);
+    c2Hotspots[part]=btn;
+  });
+}
 const dataNode=document.getElementById('animation-data');
 let player=null,busy=false,animationList=[];
+let dualBusy={1:false,2:false};
 let followBones=true;
 const outfits=['original','alternate','third','character02','character03','character04','character04_original','character05'];
 let characterIndex=0,lastOriginalOutfit=0,lastChar4Outfit=5;
@@ -37,15 +50,17 @@ function activateOutfit(index){
     debug(index===5?'角色 4/5 · 新皮肤（蕾丝白丝） · idle 循环中':'角色 4/5 · 原始皮肤备份 · idle 循环中');
   }else if(index===7){
     outfitButton.disabled=true;
-    outfitButton.textContent='双子天使（待机版）';
+    outfitButton.textContent='双子天使（多轨互动）';
     outfitButton.setAttribute('aria-pressed','false');
-    debug('角色 5/5 · 双子天使（光/暗） · idle 循环中');
+    debug('角色 5/5 · 双子天使 · 单独点击任意角色脸/胸/肚/腿，另一角色保持待机');
   }else{
     outfitButton.disabled=true;
     outfitButton.textContent='暂无其他服装';
     outfitButton.setAttribute('aria-pressed','false');
     debug(`角色 ${characterIndex+1}/5 · idle 循环中`);
   }
+  dualBusy={1:false,2:false};
+  Object.values(c2Hotspots).forEach(btn=>{btn.style.display=index===7?'block':'none';});
 }
 outfitButton.addEventListener('click',()=>{
   const next=outfitIndex<3?(outfitIndex+1)%3:(outfitIndex===5?6:5);
@@ -106,46 +121,70 @@ function attachmentRect(skeleton,slotNames) {
   }
   return null;
 }
-function setBox(element,box,part) {
+function setBox(element,box,part,isDual=false) {
   // Constrain interaction to the visible face / chest portion, rather than large transparent sprite bounds.
-  const crop=part==='face'?{x:.18,y:.16,w:.64,h:.67}:part==='chest'?{x:.20,y:.12,w:.60,h:.29}:part==='belly'?{x:.28,y:.43,w:.42,h:.22}:part==='thigh'?{x:.18,y:.03,w:.64,h:.27}:{x:0,y:0,w:1,h:1};
+  const crop=part==='face'?{x:.16,y:.14,w:.68,h:.70}:part==='chest'?{x:.22,y:.18,w:.56,h:.28}:part==='belly'?{x:.26,y:.48,w:.48,h:.22}:part==='thigh'?{x:.16,y:.04,w:.68,h:.30}:{x:0,y:0,w:1,h:1};
   const x=box.x+box.width*crop.x,y=box.y+box.height*crop.y;
   const w=box.width*crop.w,h=box.height*crop.h;
-  if(w<45||w>350||h<38||h>330||x<55||x+w>695||y<STAGE.top-35||y+h>STAGE.top+STAGE.height+15)return;
+  const minW=isDual?30:45,minH=isDual?28:38,minX=isDual?15:55,maxX=isDual?750:695;
+  if(w<minW||w>350||h<minH||h>330||x<minX||x+w>maxX||y<STAGE.top-35||y+h>STAGE.top+STAGE.height+15)return;
   Object.assign(element.style,{left:`${x}px`,top:`${y}px`,width:`${w}px`,height:`${h}px`});
 }
-function updateClickableRects(skeleton) {
-  if(!followBones)return;
-  // t* = head, st* = torso variants, xb = skirt (never a chest target).
-  const f=attachmentRect(skeleton,['t','t0','t1','t2','t3']);
-  if(f)setBox(hotspots.face,f,'face');
-  const c=attachmentRect(skeleton,['st','st1','st2','st3']);
-  if(c){setBox(hotspots.chest,c,'chest');setBox(hotspots.belly,c,'belly');}
-  const left=attachmentRect(skeleton,['zt']);
-  const right=attachmentRect(skeleton,['yt']);
+function updateCharRects(skeleton,hs,prefix,isDual) {
+  const f=attachmentRect(skeleton,[prefix+'t',prefix+'t0',prefix+'t1',prefix+'t2',prefix+'t3']);
+  if(f)setBox(hs.face,f,'face',isDual);
+  const c=attachmentRect(skeleton,[prefix+'st',prefix+'st1',prefix+'st2',prefix+'st3']);
+  if(c){setBox(hs.chest,c,'chest',isDual);setBox(hs.belly,c,'belly',isDual);}
+  const left=attachmentRect(skeleton,[prefix+'zt']);
+  const right=attachmentRect(skeleton,[prefix+'yt']);
   if(left && right) {
     const rect={x:Math.min(left.x,right.x),y:Math.min(left.y,right.y),width:Math.max(left.x+left.width,right.x+right.width)-Math.min(left.x,right.x),height:Math.max(left.y+left.height,right.y+right.height)-Math.min(left.y,right.y)};
-    setBox(hotspots.thigh,rect,'thigh');
-    // Keep the leg target below the abdomen, including while the pose changes.
-    const thigh=hotspots.thigh;
+    setBox(hs.thigh,rect,'thigh',isDual);
+    const thigh=hs.thigh;
     const top=parseFloat(thigh.style.top), height=parseFloat(thigh.style.height);
-    const bellyBottom=parseFloat(hotspots.belly.style.top)+parseFloat(hotspots.belly.style.height);
+    const bellyBottom=parseFloat(hs.belly.style.top)+parseFloat(hs.belly.style.height);
     if(Number.isFinite(top+height+bellyBottom)){
-      const clippedTop=Math.max(top,bellyBottom+8);
+      const clippedTop=Math.max(top,bellyBottom+6);
       thigh.style.top=clippedTop+'px';
       thigh.style.height=Math.max(0,Math.min(top+height,STAGE.top+STAGE.height)-clippedTop)+'px';
     }
   }
 }
+function updateClickableRects(skeleton) {
+  if(!followBones)return;
+  if(outfitIndex===7){
+    updateCharRects(skeleton,hotspots,'c1_',true);
+    updateCharRects(skeleton,c2Hotspots,'c2_',true);
+    return;
+  }
+  updateCharRects(skeleton,hotspots,'',false);
+}
 function returnToIdle() {
   if(!player)return;
-  busy=false;
-  player.animationState.setAnimation(0,ANIMATIONS.idle,true);
+  busy=false;dualBusy={1:false,2:false};
+  const state=player.animationState;
+  state.clearTrack(1);state.clearTrack(2);
+  state.setAnimation(0,ANIMATIONS.idle,true);
   debug('待机循环：idle');
+}
+function triggerDual(charNum,part){
+  if(!player)return debug('Spine 动画尚未加载。');
+  if(dualBusy[charNum])return;
+  const base=ANIMATIONS[part];
+  const anim=`c${charNum}_${base}`;
+  if(!animationList.includes(anim))return debug(`导出包中未找到动画：${anim}`);
+  dualBusy[charNum]=true;
+  const state=player.animationState;
+  const track=charNum; // Track 1 = C1, Track 2 = C2 (Track 0 idle keeps running untouched!)
+  const entry=state.setAnimation(track,anim,false);
+  entry.mixDuration=0.18;
+  state.addEmptyAnimation(track,0.25,0);
+  const label=charNum===1?'白天使(左)':'暗天使(右)';
+  debug(`正在播放 ${label}：${anim}（另一角色保持待机）`);
 }
 function trigger(part){
   if(!player)return debug('Spine 动画尚未加载。');
-
+  if(outfitIndex===7)return triggerDual(1,part);
   if(busy)return;
   const anim=ANIMATIONS[part];
   if(!animationList.includes(anim))return debug(`导出包中未找到动画：${anim}`);
@@ -211,7 +250,11 @@ function createPlayer(index=0) {
         p.animationState.data.defaultMix=0.16;
         p.animationState.setAnimation(0,ANIMATIONS.idle,true);
         p.animationState.addListener({complete:entry=>{
-          if(p===player&&entry&&entry.animation&&(entry.animation.name===ANIMATIONS.face||entry.animation.name===ANIMATIONS.chest||entry.animation.name===ANIMATIONS.belly||entry.animation.name===ANIMATIONS.thigh)){
+          if(p!==player||!entry||!entry.animation)return;
+          const nm=entry.animation.name;
+          if(entry.trackIndex===1 && nm.startsWith('c1_')){dualBusy[1]=false;debug('白天使(左)互动结束，返回待机');}
+          else if(entry.trackIndex===2 && nm.startsWith('c2_')){dualBusy[2]=false;debug('暗天使(右)互动结束，返回待机');}
+          else if(nm===ANIMATIONS.face||nm===ANIMATIONS.chest||nm===ANIMATIONS.belly||nm===ANIMATIONS.thigh){
             busy=false;debug('交互动画结束，返回待机循环 idle');
           }
         }});
